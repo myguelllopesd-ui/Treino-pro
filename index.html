@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0A0A0A">
+  <link rel="manifest" href="data:application/manifest+json,{name:'Treino PRO+',short_name:'PRO+',icons:[{src:'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏠</text></svg>',sizes:'100x100'}]}">
+  <title>Treino PRO+ · Home Edition</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/parse/3.5.0/parse.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0A0A0A;
+      color: #FFFFFF;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    
+    h1, h2, h3 { font-weight: 600; letter-spacing: -0.02em; }
+    h2 { font-size: 1.5rem; margin-bottom: 16px; }
+    
+    .app-container {
+      max-width: 600px;
+      margin: 0 auto;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #0A0A0A;
+      position: relative;
+    }
+    
+    .header {
+      padding: 20px 16px 8px;
+      border-bottom: 1px solid #1C1C1E;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #FFFFFF, #A1A1A1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px;
+      scrollbar-width: none;
+    }
+    .content-area::-webkit-scrollbar { display: none; }
+    
+    .card {
+      background: #121214;
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid #1F1F22;
+    }
+    
+    .input-group { margin-bottom: 16px; }
+    .input-label {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #98989E;
+      margin-bottom: 6px;
+      display: block;
+    }
+    
+    input, select {
+      width: 100%;
+      background: #0A0A0A;
+      border: 1px solid #2C2C2E;
+      border-radius: 16px;
+      padding: 16px;
+      color: #FFFFFF;
+      font-size: 16px;
+      transition: border 0.2s;
+    }
+    input:focus, select:focus { border-color: #FFFFFF; outline: none; }
+    
+    .btn {
+      background: #FFFFFF;
+      color: #0A0A0A;
+      border: none;
+      border-radius: 40px;
+      padding: 16px 24px;
+      font-weight: 600;
+      font-size: 16px;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-secondary {
+      background: #1C1C1E;
+      color: #FFFFFF;
+      border: 1px solid #2C2C2E;
+    }
+    .btn-small {
+      padding: 10px 16px;
+      font-size: 14px;
+      width: auto;
+    }
+    
+    .tab-bar {
+      display: flex;
+      background: #0A0A0A;
+      border-top: 1px solid #1C1C1E;
+      padding: 8px 16px 20px;
+      gap: 8px;
+    }
+    
+    .tab-item {
+      flex: 1;
+      text-align: center;
+      padding: 12px;
+      border-radius: 40px;
+      font-weight: 500;
+      color: #6C6C70;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 15px;
+    }
+    .tab-item.active {
+      background: #1C1C1E;
+      color: #FFFFFF;
+    }
+    
+    .exercise-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid #1C1C1E;
+    }
+    
+    .exercise-info h4 { font-size: 16px; margin-bottom: 4px; }
+    .exercise-meta { font-size: 14px; color: #98989E; }
+    
+    .lib-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    
+    .lib-item {
+      background: #121214;
+      border: 1px solid #1F1F22;
+      border-radius: 20px;
+      padding: 16px 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .lib-item h4 { font-size: 15px; margin-bottom: 4px; }
+    .lib-item p { font-size: 12px; color: #98989E; }
+    
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(10,10,10,0.95);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .timer-box {
+      text-align: center;
+      width: 100%;
+      max-width: 320px;
+    }
+    
+    .timer-number {
+      font-size: 88px;
+      font-weight: 200;
+      letter-spacing: -4px;
+      margin: 30px 0;
+    }
+    
+    .flex-row { display: flex; gap: 12px; align-items: center; }
+    .mt-4 { margin-top: 16px; }
+    .text-secondary { color: #98989E; }
+    
+    /* Novas adições mantendo estilo */
+    .category-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+    }
+    .category-tab {
+      padding: 8px 16px;
+      background: #1C1C1E;
+      border-radius: 40px;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .category-tab.active {
+      background: #FFFFFF;
+      color: #0A0A0A;
+    }
+    
+    .history-item {
+      padding: 12px;
+      border-bottom: 1px solid #1C1C1E;
+    }
+    
+    .progress-indicator {
+      height: 4px;
+      background: #1C1C1E;
+      border-radius: 2px;
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #FFFFFF;
+      border-radius: 2px;
+      transition: width 0.3s;
+    }
+    
+    .suggestion-card {
+      background: linear-gradient(135deg, #1C1C1E, #121214);
+      border: 1px solid #2C2C2E;
+    }
+    
+    /* Drag and drop */
+    .dragging {
+      opacity: 0.5;
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Modal de Edição -->
+<div class="modal-overlay" id="editModal">
+  <div class="card" style="width:90%; max-width:400px;">
+    <h3>Editar Exercício</h3>
+    <input type="hidden" id="editIndex">
+    <div class="input-group">
+      <span class="input-label">Nome</span>
+      <input id="editNome">
+    </div>
+    <div class="flex-row">
+      <div style="flex:1"><span class="input-label">Séries</span><input id="editSeries" type="number"></div>
+      <div style="flex:1"><span class="input-label">Reps</span><input id="editReps" type="number"></div>
+    </div>
+    <div class="flex-row">
+      <div style="flex:1"><span class="input-label">Tempo</span><input id="editTempo" type="number"></div>
+      <div style="flex:1"><span class="input-label">Descanso</span><input id="editDescanso" type="number"></div>
+    </div>
+    <div class="flex-row mt-4">
+      <button class="btn-secondary" onclick="fecharEditModal()">Cancelar</button>
+      <button class="btn" onclick="salvarEdicao()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Histórico -->
+<div class="modal-overlay" id="historyModal">
+  <div class="card" style="width:90%; max-width:500px; max-height:80vh; overflow-y:auto;">
+    <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
+      <h3>Histórico Completo</h3>
+      <button class="btn-secondary btn-small" onclick="fecharHistoryModal()">Fechar</button>
+    </div>
+    <div id="historyContent"></div>
+  </div>
+</div>
+
+<!-- Overlay do Cronômetro (Melhorado) -->
+<div class="modal-overlay" id="timerModal">
+  <div class="timer-box card" style="background: transparent; border: none;">
+    <div id="timerLabel" style="font-size: 24px; font-weight: 400;">Série 1/3</div>
+    <div style="position:relative; width:200px; height:200px; margin:20px auto;">
+      <svg width="200" height="200" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="45" fill="none" stroke="#1C1C1E" stroke-width="4"/>
+        <circle id="timerCircle" cx="50" cy="50" r="45" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="283" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+      </svg>
+      <div class="timer-number" id="timerDisplay" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); margin:0; font-size:48px;">45</div>
+    </div>
+    <div id="timerDesc" class="text-secondary" style="margin-bottom: 30px;">Executando</div>
+    <div class="flex-row">
+      <button class="btn-secondary" style="flex:1;" onclick="pularTimer()">Pular</button>
+      <button class="btn" style="flex:1;" onclick="fecharTimer()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tela de Login -->
+<div id="loginScreen" style="position:fixed; top:0; left:0; right:0; bottom:0; background:#0A0A0A; z-index:200; display:flex; align-items:center; justify-content:center; padding:20px;">
+  <div class="card" style="width:100%; max-width:400px;">
+    <div style="text-align:center; margin-bottom:30px;">
+      <div class="logo" style="font-size:32px; margin-bottom:10px;">TREINO PRO+</div>
+      <p class="text-secondary">Seu personal trainer em casa</p>
+    </div>
+    <div class="input-group">
+      <span class="input-label">Usuário</span>
+      <input type="text" id="loginUsername" placeholder="demo" value="demo">
+    </div>
+    <div class="input-group">
+      <span class="input-label">Senha</span>
+      <input type="password" id="loginPassword" placeholder="••••" value="demo">
+    </div>
+    <button class="btn" onclick="handleLogin()">Entrar / Criar conta</button>
+    <p class="text-secondary" style="font-size:12px; text-align:center; margin-top:20px;">Use demo/demo ou crie a sua.</p>
+  </div>
+</div>
+
+<!-- App Principal -->
+<div id="appMain" style="display: none; height: 100vh; flex-direction: column;">
+  <div class="app-container">
+    <div class="header">
+      <div class="logo">PRO+</div>
+      <div class="flex-row">
+        <button class="btn-secondary btn-small" onclick="syncNow()">Sincronizar</button>
+        <button class="btn-secondary btn-small" onclick="logout()">Sair</button>
+      </div>
+    </div>
+    
+    <div class="content-area" id="dynamicContent"></div>
+    
+    <div class="tab-bar">
+      <div class="tab-item active" onclick="switchTab('treino', this)">Treino</div>
+      <div class="tab-item" onclick="switchTab('biblioteca', this)">Biblioteca</div>
+      <div class="tab-item" onclick="switchTab('progresso', this)">Progresso</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Configuração Parse
+  Parse.initialize("l7L3gQmDkYqE", "9fHkYVgPjWxR");
+  Parse.serverURL = 'https://parseapi.back4app.com/';
+  
+  // Estado Global
+  let currentUser = null;
+  let treinos = {A:[], B:[], C:[]};
+  let progresso = {};
+  let historicoCompleto = []; // {data, exercicio, reps, tempo, series}
+  let ultimoTreino = null;
+  let diaAtual = 'A';
+  let abaAtual = 'treino';
+  let categoriaAtual = 'todos';
+  let timerInterval = null;
+  let timerState = { tipo: 'serie', atual: 0, total: 0, serieAtual: 1, seriesTotais: 1, exData: null };
+  
+  const synth = window.speechSynthesis;
+  const diasSemana = ['A', 'B', 'C'];
+  
+  // Biblioteca organizada por categoria
+  const bibliotecaExercicios = {
+    peito: [
+      { nome: 'Flexão de Braço', series: 3, reps: 12, tempo: 40, descanso: 60, categoria: 'peito' },
+      { nome: 'Flexão Diamante', series: 3, reps: 10, tempo: 35, descanso: 50, categoria: 'peito' },
+      { nome: 'Flexão Inclinada', series: 3, reps: 15, tempo: 40, descanso: 45, categoria: 'peito' }
+    ],
+    costas: [
+      { nome: 'Superman', series: 3, reps: 12, tempo: 30, descanso: 40, categoria: 'costas' },
+      { nome: 'Remada com Elástico', series: 3, reps: 15, tempo: 45, descanso: 50, categoria: 'costas' },
+      { nome: 'Puxada Alta', series: 3, reps: 12, tempo: 40, descanso: 60, categoria: 'costas' }
+    ],
+    pernas: [
+      { nome: 'Agachamento Livre', series: 4, reps: 15, tempo: 45, descanso: 60, categoria: 'pernas' },
+      { nome: 'Afundo Alternado', series: 3, reps: 10, tempo: 40, descanso: 45, categoria: 'pernas' },
+      { nome: 'Elevação de Panturrilha', series: 4, reps: 20, tempo: 30, descanso: 30, categoria: 'pernas' }
+    ],
+    abdomen: [
+      { nome: 'Prancha Abdominal', series: 3, reps: 1, tempo: 60, descanso: 30, categoria: 'abdomen' },
+      { nome: 'Abdominal Remador', series: 3, reps: 20, tempo: 35, descanso: 40, categoria: 'abdomen' },
+      { nome: 'Bicicleta no Chão', series: 3, reps: 20, tempo: 40, descanso: 35, categoria: 'abdomen' }
+    ],
+    cardio: [
+      { nome: 'Polichinelo', series: 4, reps: 30, tempo: 50, descanso: 30, categoria: 'cardio' },
+      { nome: 'Corrida Estacionária', series: 3, reps: 1, tempo: 60, descanso: 45, categoria: 'cardio' },
+      { nome: 'Burpee', series: 3, reps: 10, tempo: 40, descanso: 60, categoria: 'cardio' }
+    ]
+  };
+  
+  // Sugestões de treino
+  const sugestoesTreino = {
+    iniciante: {
+      A: [
+        { nome: 'Flexão de Braço (Joelho)', series: 3, reps: 8, tempo: 30, descanso: 60 },
+        { nome: 'Agachamento Livre', series: 3, reps: 10, tempo: 35, descanso: 50 },
+        { nome: 'Prancha (20s)', series: 3, reps: 1, tempo: 20, descanso: 30 }
+      ],
+      B: [
+        { nome: 'Superman', series: 3, reps: 8, tempo: 25, descanso: 40 },
+        { nome: 'Afundo sem peso', series: 3, reps: 8, tempo: 30, descanso: 45 },
+        { nome: 'Abdominal Simples', series: 3, reps: 10, tempo: 30, descanso: 35 }
+      ]
+    },
+    intermediario: {
+      A: [
+        { nome: 'Flexão de Braço', series: 3, reps: 12, tempo: 40, descanso: 50 },
+        { nome: 'Agachamento com Salto', series: 3, reps: 12, tempo: 40, descanso: 60 },
+        { nome: 'Prancha Abdominal', series: 3, reps: 1, tempo: 45, descanso: 30 }
+      ]
+    },
+    avancado: {
+      A: [
+        { nome: 'Flexão Explosiva', series: 4, reps: 15, tempo: 35, descanso: 45 },
+        { nome: 'Burpee', series: 4, reps: 12, tempo: 45, descanso: 50 },
+        { nome: 'Prancha com Toque', series: 4, reps: 20, tempo: 50, descanso: 30 }
+      ]
+    }
+  };
+  
+  // ==================== NAVEGAÇÃO ====================
+  function switchTab(tab, el) {
+    abaAtual = tab;
+    document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    renderContent();
+  }
+  
+  // ==================== RENDERIZAÇÃO ====================
+  function renderContent() {
+    const container = document.getElementById('dynamicContent');
+    if (abaAtual === 'treino') renderTreino(container);
+    else if (abaAtual === 'biblioteca') renderBiblioteca(container);
+    else if (abaAtual === 'progresso') renderProgresso(container);
+  }
+  
+  function renderTreino(container) {
+    container.innerHTML = `
+      <div style="display: flex; gap: 8px; margin-bottom: 20px;">
+        ${diasSemana.map(d => `
+          <button class="btn-secondary btn-small" style="flex:1; ${diaAtual === d ? 'background:#FFFFFF; color:#0A0A0A;' : ''}" onclick="setDia('${d}')">Treino ${d}</button>
+        `).join('')}
+      </div>
+      
+      ${ultimoTreino ? `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <h3 style="margin:0;">Último treino</h3>
+              <p class="text-secondary">${new Date(ultimoTreino.data).toLocaleDateString()}</p>
+            </div>
+            <button class="btn-secondary btn-small" onclick="carregarUltimoTreino()">Carregar</button>
+          </div>
+        </div>
+      ` : ''}
+      
+      <div class="card suggestion-card">
+        <h3>Sugestão de Treino</h3>
+        <select id="nivelSugestao" class="btn-secondary" style="margin-bottom:12px;">
+          <option value="iniciante">Iniciante</option>
+          <option value="intermediario">Intermediário</option>
+          <option value="avancado">Avançado</option>
+        </select>
+        <button class="btn" onclick="aplicarSugestao()">Aplicar Sugestão</button>
+      </div>
+      
+      <div class="card">
+        <div style="display:flex; justify-content:space-between;">
+          <h2 style="margin-top:0;">Novo exercício</h2>
+          <button class="btn-secondary btn-small" onclick="duplicarTreino()">Duplicar Treino</button>
+        </div>
+        <div class="input-group">
+          <span class="input-label">Nome</span>
+          <input id="nomeEx" placeholder="Ex: Flexão de braço" value="Flexão">
+        </div>
+        <div class="flex-row">
+          <div style="flex:1"><span class="input-label">Séries</span><input id="seriesEx" type="number" value="3"></div>
+          <div style="flex:1"><span class="input-label">Repetições</span><input id="repsEx" type="number" value="12"></div>
+        </div>
+        <div class="flex-row">
+          <div style="flex:1"><span class="input-label">Tempo (s)</span><input id="tempoEx" type="number" value="45"></div>
+          <div style="flex:1"><span class="input-label">Descanso (s)</span><input id="descansoEx" type="number" value="60"></div>
+        </div>
+        <button class="btn mt-4" onclick="addExercicio()">Adicionar ao Treino ${diaAtual}</button>
+      </div>
+      
+      <div id="listaExercicios"></div>
+    `;
+    renderListaExercicios();
+  }
+  
+  function renderListaExercicios() {
+    const listaDiv = document.getElementById('listaExercicios');
+    if (!listaDiv) return;
+    if (treinos[diaAtual].length === 0) {
+      listaDiv.innerHTML = `<div class="card" style="text-align:center; color:#6C6C70;">Nenhum exercício adicionado.</div>`;
+      return;
+    }
+    
+    listaDiv.innerHTML = `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+          <h3>Exercícios</h3>
+          <button class="btn-secondary btn-small" onclick="salvarTreinoAtual()">Salvar Treino</button>
+        </div>
+        <div id="sortableList">
+          ${treinos[diaAtual].map((ex, i) => `
+            <div class="exercise-item" draggable="true" data-index="${i}" ondragstart="dragStart(event)" ondragover="dragOver(event)" ondrop="drop(event)">
+              <div class="exercise-info">
+                <h4>${ex.nome}</h4>
+                <span class="text-secondary">${ex.series} séries · ${ex.reps} reps · ${ex.tempo}s trab. · ${ex.descanso}s desc.</span>
+              </div>
+              <div class="flex-row">
+                <button class="btn-secondary btn-small" onclick='editarExercicio(${i})'>Editar</button>
+                <button class="btn-secondary btn-small" onclick='iniciarTimer(${JSON.stringify(ex)})'>Iniciar</button>
+                <button class="btn-secondary btn-small" onclick='removerExercicio(${i})'>Remover</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+  
+  function renderBiblioteca(container) {
+    const todasCategorias = ['todos', ...Object.keys(bibliotecaExercicios)];
+    let exerciciosFiltrados = [];
+    
+    if (categoriaAtual === 'todos') {
+      Object.values(bibliotecaExercicios).forEach(arr => exerciciosFiltrados.push(...arr));
+    } else {
+      exerciciosFiltrados = bibliotecaExercicios[categoriaAtual] || [];
+    }
+    
+    container.innerHTML = `
+      <h2 style="margin-bottom:16px;">Biblioteca de Movimentos</h2>
+      
+      <div style="margin-bottom:16px;">
+        <input type="text" id="buscaExercicio" placeholder="Buscar exercício..." onkeyup="filtrarBiblioteca()" class="btn-secondary" style="padding:12px;">
+      </div>
+      
+      <div class="category-tabs">
+        ${todasCategorias.map(cat => `
+          <div class="category-tab ${categoriaAtual === cat ? 'active' : ''}" onclick="setCategoria('${cat}')">
+            ${cat.charAt(0).toUpperCase() + cat.slice(1)}
+          </div>
+        `).join('')}
+      </div>
+      
+      <p class="text-secondary" style="margin-bottom:20px;">Toque para adicionar ao treino atual (${diaAtual})</p>
+      
+      <div class="lib-grid" id="bibliotecaGrid">
+        ${exerciciosFiltrados.map(ex => `
+          <div class="lib-item" onclick='adicionarDaBiblioteca(${JSON.stringify(ex)})'>
+            <h4>${ex.nome}</h4>
+            <p>${ex.series} séries · ${ex.reps} reps</p>
+            <p>${ex.tempo}s / ${ex.descanso}s desc.</p>
+            <span class="text-secondary" style="font-size:10px;">${ex.categoria}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+  
+  function renderProgresso(container) {
+    const hojeStr = new Date().toISOString().slice(0,10);
+    const valHoje = progresso[hojeStr] || 0;
+    
+    // Dados para gráfico por exercício
+    const exerciciosStats = {};
+    historicoCompleto.forEach(h => {
+      if (!exerciciosStats[h.exercicio]) {
+        exerciciosStats[h.exercicio] = { count: 0, repsTotal: 0 };
+      }
+      exerciciosStats[h.exercicio].count++;
+      exerciciosStats[h.exercicio].repsTotal += parseInt(h.reps) || 0;
+    });
+    
+    container.innerHTML = `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between;">
+          <h2>Progresso Hoje</h2>
+          <button class="btn-secondary btn-small" onclick="abrirHistorico()">Histórico</button>
+        </div>
+        <div style="font-size: 48px; font-weight: 200;">${valHoje}</div>
+        <p class="text-secondary">exercícios concluídos</p>
+        <div class="progress-indicator">
+          <div class="progress-fill" style="width:${Math.min(valHoje*10, 100)}%;"></div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h2>Evolução Semanal</h2>
+        <canvas id="graficoSemanal" height="150" style="width:100%;"></canvas>
+      </div>
+      
+      <div class="card">
+        <h2>Performance por Exercício</h2>
+        <div id="exerciciosStats">
+          ${Object.entries(exerciciosStats).slice(0, 5).map(([nome, stats]) => `
+            <div style="margin-bottom:16px;">
+              <div style="display:flex; justify-content:space-between;">
+                <span>${nome}</span>
+                <span class="text-secondary">${stats.count}x · ${stats.repsTotal} reps</span>
+              </div>
+              <div class="progress-indicator">
+                <div class="progress-fill" style="width:${Math.min(stats.count*15, 100)}%;"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    
+    setTimeout(drawGraficoSemanal, 20);
+  }
+  
+  // ==================== DRAG AND DROP ====================
+  let draggedIndex = null;
+  
+  function dragStart(e) {
+    draggedIndex = parseInt(e.target.closest('.exercise-item').dataset.index);
+    e.target.closest('.exercise-item').classList.add('dragging');
+  }
+  
+  function dragOver(e) {
+    e.preventDefault();
+  }
+  
+  function drop(e) {
+    e.preventDefault();
+    const targetItem = e.target.closest('.exercise-item');
+    if (!targetItem) return;
+    
+    const targetIndex = parseInt(targetItem.dataset.index);
+    if (draggedIndex === targetIndex) return;
+    
+    // Reorganizar array
+    const items = [...treinos[diaAtual]];
+    const [movedItem] = items.splice(draggedIndex, 1);
+    items.splice(targetIndex, 0, movedItem);
+    treinos[diaAtual] = items;
+    
+    document.querySelectorAll('.exercise-item').forEach(el => el.classList.remove('dragging'));
+    salvarLocalmente();
+    renderListaExercicios();
+  }
+  
+  // ==================== FUNÇÕES DE EXERCÍCIOS ====================
+  function setDia(d) { diaAtual = d; renderContent(); }
+  function setCategoria(cat) { categoriaAtual = cat; renderBiblioteca(document.getElementById('dynamicContent')); }
+  
+  function addExercicio() {
+    const ex = {
+      nome: document.getElementById('nomeEx').value || 'Exercício',
+      series: document.getElementById('seriesEx').value,
+      reps: document.getElementById('repsEx').value,
+      tempo: document.getElementById('tempoEx').value,
+      descanso: document.getElementById('descansoEx').value
+    };
+    treinos[diaAtual].push(ex);
+    salvarLocalmente();
+    renderContent();
+  }
+  
+  function editarExercicio(index) {
+    const ex = treinos[diaAtual][index];
+    document.getElementById('editIndex').value = index;
+    document.getElementById('editNome').value = ex.nome;
+    document.getElementById('editSeries').value = ex.series;
+    document.getElementById('editReps').value = ex.reps;
+    document.getElementById('editTempo').value = ex.tempo;
+    document.getElementById('editDescanso').value = ex.descanso;
+    document.getElementById('editModal').style.display = 'flex';
+  }
+  
+  function salvarEdicao() {
+    const index = document.getElementById('editIndex').value;
+    treinos[diaAtual][index] = {
+      nome: document.getElementById('editNome').value,
+      series: document.getElementById('editSeries').value,
+      reps: document.getElementById('editReps').value,
+      tempo: document.getElementById('editTempo').value,
+      descanso: document.getElementById('editDescanso').value
+    };
+    salvarLocalmente();
+    fecharEditModal();
+    renderContent();
+  }
+  
+  function fecharEditModal() { document.getElementById('editModal').style.display = 'none'; }
+  
+  function removerExercicio(i) {
+    treinos[diaAtual].splice(i, 1);
+    salvarLocalmente();
+    renderContent();
+  }
+  
+  function adicionarDaBiblioteca(ex) {
+    treinos[diaAtual].push({...ex});
+    salvarLocalmente();
+    switchTab('treino', document.querySelectorAll('.tab-item')[0]);
+  }
+  
+  function duplicarTreino() {
+    treinos[diaAtual] = [...treinos[diaAtual], ...treinos[diaAtual].map(ex => ({...ex}))];
+    salvarLocalmente();
+    renderContent();
+  }
+  
+  function salvarTreinoAtual() {
+    ultimoTreino = {
+      data: new Date().toISOString(),
+      treino: {...treinos[diaAtual]}
+    };
+    localStorage.setItem('ultimoTreino', JSON.stringify(ultimoTreino));
+    toast('Treino salvo!');
+  }
+  
+  function carregarUltimoTreino() {
+    if (ultimoTreino) {
+      treinos[diaAtual] = [...ultimoTreino.treino];
+      salvarLocalmente();
+      renderContent();
+    }
+  }
+  
+  function aplicarSugestao() {
+    const nivel = document.getElementById('nivelSugestao').value;
+    const sugestao = sugestoesTreino[nivel][diaAtual] || sugestoesTreino[nivel]['A'];
+    treinos[diaAtual] = [...sugestao];
+    salvarLocalmente();
+    renderContent();
+    toast(`Treino ${nivel} aplicado!`);
+  }
+  
+  function filtrarBiblioteca() {
+    const termo = document.getElementById('buscaExercicio').value.toLowerCase();
+    const grid = document.getElementById('bibliotecaGrid');
+    const items = grid.querySelectorAll('.lib-item');
+    
+    items.forEach(item => {
+      const nome = item.querySelector('h4').textContent.toLowerCase();
+      item.style.display = nome.includes(termo) ? 'block' : 'none';
+    });
+  }
+  
+  // ==================== HISTÓRICO ====================
+  function abrirHistorico() {
+    const content = document.getElementById('historyContent');
+    content.innerHTML = historicoCompleto.slice(-50).reverse().map(h => `
+      <div class="history-item">
+        <div style="display:flex; justify-content:space-between;">
+          <strong>${h.exercicio}</strong>
+          <span class="text-secondary">${new Date(h.data).toLocaleDateString()}</span>
+        </div>
+        <p class="text-secondary">${h.series} séries · ${h.reps} reps · ${h.tempo}s</p>
+      </div>
+    `).join('');
+    document.getElementById('historyModal').style.display = 'flex';
+  }
+  
+  function fecharHistoryModal() { document.getElementById('historyModal').style.display = 'none'; }
+  
+  // ==================== TIMER MELHORADO ====================
+  function iniciarTimer(ex) {
+    timerState = {
+      tipo: 'serie',
+      atual: parseInt(ex.tempo),
+      total: parseInt(ex.tempo),
+      serieAtual: 1,
+      seriesTotais: parseInt(ex.series),
+      exData: ex,
+      descansoTotal: parseInt(ex.descanso)
+    };
+    document.getElementById('timerModal').style.display = 'flex';
+    atualizarDisplayTimer();
+    rodarTimer();
+  }
+  
+  function rodarTimer() {
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      if (timerState.atual <= 0) {
+        if (timerState.tipo === 'serie') {
+          if (window.navigator.vibrate) window.navigator.vibrate(200);
+          falar('Descanso');
+          tocarSom();
+          timerState.tipo = 'descanso';
+          timerState.total = timerState.descansoTotal;
+          timerState.atual = timerState.descansoTotal;
+          document.getElementById('timerDesc').innerText = 'Descanso';
+        } else {
+          if (window.navigator.vibrate) window.navigator.vibrate([100, 50, 100]);
+          falar('Próxima série');
+          tocarSom();
+          timerState.serieAtual++;
+          if (timerState.serieAtual > timerState.seriesTotais) {
+            falar('Treino concluído! Parabéns!');
+            tocarSom();
+            concluirExercicio();
+            fecharTimer();
+            renderContent();
+            return;
+          }
+          timerState.tipo = 'serie';
+          timerState.total = parseInt(timerState.exData.tempo);
+          timerState.atual = parseInt(timerState.exData.tempo);
+        }
+        atualizarDisplayTimer();
+        return;
+      }
+      timerState.atual--;
+      atualizarDisplayTimer();
+    }, 1000);
+  }
+  
+  function atualizarDisplayTimer() {
+    document.getElementById('timerLabel').innerText = timerState.tipo === 'serie' 
+      ? `Série ${timerState.serieAtual}/${timerState.seriesTotais}` 
+      : 'Descanso';
+    document.getElementById('timerDisplay').innerText = timerState.atual;
+    
+    // Atualizar círculo animado
+    const circle = document.getElementById('timerCircle');
+    const circumference = 283; // 2 * PI * 45
+    const progress = (timerState.atual / timerState.total);
+    const offset = circumference * (1 - progress);
+    circle.style.strokeDashoffset = offset;
+  }
+  
+  function tocarSom() {
+    // Som simples usando Web Audio API
+    try {
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.value = 800;
+      oscillator.type = 'sine';
+      
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+      
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + 0.3);
+    } catch(e) {}
+  }
+  
+  function pularTimer() { timerState.atual = 0; }
+  function fecharTimer() { 
+    clearInterval(timerInterval); 
+    document.getElementById('timerModal').style.display = 'none'; 
+  }
+  
+  function falar(t) { 
+    if(synth) { 
+      let u = new SpeechSynthesisUtterance(t); 
+      u.lang='pt-BR'; 
+      u.rate = 1.1;
+      synth.cancel(); 
+      synth.speak(u); 
+    } 
+  }
+  
+  function concluirExercicio() {
+    const hojeStr = new Date().toISOString().slice(0,10);
+    progresso[hojeStr] = (progresso[hojeStr] || 0) + 1;
+    
+    // Adicionar ao histórico completo
+    historicoCompleto.push({
+      data: new Date().toISOString(),
+      exercicio: timerState.exData.nome,
+      series: timerState.exData.series,
+      reps: timerState.exData.reps,
+      tempo: timerState.exData.tempo
+    });
+    
+    localStorage.setItem('progressoDia', JSON.stringify(progresso));
+    localStorage.setItem('historicoCompleto', JSON.stringify(historicoCompleto));
+    salvarNuvem();
+    toast('Exercício concluído!');
+  }
+  
+  function toast(msg) {
+    // Toast simples
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #FFFFFF;
+      color: #0A0A0A;
+      padding: 12px 24px;
+      border-radius: 40px;
+      font-weight: 600;
+      z-index: 1000;
+      animation: fadeInOut 2s ease;
+    `;
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2000);
+  }
+  
+  // ==================== GRÁFICOS ====================
+  function drawGraficoSemanal() {
+    const canvas = document.getElementById('graficoSemanal');
+    if(!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0,0,400,150);
+    
+    const ultimos7Dias = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      ultimos7Dias.push(d.toISOString().slice(0,10));
+    }
+    
+    const valores = ultimos7Dias.map(d => progresso[d] || 0);
+    const maxValor = Math.max(...valores, 1);
+    
+    valores.forEach((v, i) => {
+      const altura = (v / maxValor) * 100;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(i*45+20, 130 - altura, 20, altura);
+      
+      ctx.fillStyle = '#98989E';
+      ctx.font = '10px Inter';
+      ctx.fillText(ultimos7Dias[i].slice(5), i*45+20, 145);
+      
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '9px Inter';
+      ctx.fillText(v.toString(), i*45+25, 125 - altura);
+    });
+  }
+  
+  // ==================== PERSISTÊNCIA ====================
+  function salvarLocalmente() {
+    localStorage.setItem('treinos', JSON.stringify(treinos));
+    salvarNuvem();
+  }
+  
+  async function salvarNuvem() {
+    if(!currentUser) return;
+    try {
+      let query = new Parse.Query('UserData');
+      query.equalTo('user', currentUser);
+      let obj = await query.first() || new Parse.Object('UserData');
+      obj.set('user', currentUser);
+      obj.set('data', { treinos, progresso, historicoCompleto, ultimoTreino });
+      await obj.save();
+    } catch(e) {}
+  }
+  
+  async function syncNow() {
+    if(!currentUser) return;
+    try {
+      let query = new Parse.Query('UserData');
+      query.equalTo('user', currentUser);
+      let res = await query.first();
+      if(res) {
+        let data = res.get('data');
+        if(data.treinos) treinos = data.treinos;
+        if(data.progresso) progresso = data.progresso;
+        if(data.historicoCompleto) historicoCompleto = data.historicoCompleto;
+        if(data.ultimoTreino) ultimoTreino = data.ultimoTreino;
+        localStorage.setItem('treinos', JSON.stringify(treinos));
+        localStorage.setItem('progressoDia', JSON.stringify(progresso));
+        localStorage.setItem('historicoCompleto', JSON.stringify(historicoCompleto));
+        localStorage.setItem('ultimoTreino', JSON.stringify(ultimoTreino));
+        renderContent();
+        toast('Sincronizado com sucesso!');
+      }
+    } catch(e) {}
+  }
+  
+  // ==================== LOGIN ====================
+  async function handleLogin() {
+    let u = document.getElementById('loginUsername').value.trim();
+    let p = document.getElementById('loginPassword').value;
+    try {
+      currentUser = await Parse.User.logIn(u, p);
+    } catch(e) {
+      currentUser = await new Parse.User().signUp({username: u, password: p});
+    }
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appMain').style.display = 'flex';
+    carregarDados();
+  }
+  
+  async function carregarDados() {
+    let localT = localStorage.getItem('treinos');
+    let localP = localStorage.getItem('progressoDia');
+    let localH = localStorage.getItem('historicoCompleto');
+    let localU = localStorage.getItem('ultimoTreino');
+    
+    if(localT) treinos = JSON.parse(localT);
+    if(localP) progresso = JSON.parse(localP);
+    if(localH) historicoCompleto = JSON.parse(localH);
+    if(localU) ultimoTreino = JSON.parse(localU);
+    
+    await syncNow();
+    renderContent();
+  }
+  
+  function logout() { location.reload(); }
+  
+  // Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register("data:application/javascript," + encodeURIComponent(`
+        self.addEventListener("install", e => e.waitUntil(caches.open("pro-home-v2").then(c => c.addAll(["./"]))));
+        self.addEventListener("fetch", e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+      `));
+    });
+  }
+  
+  // Adicionar animação CSS
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      20% { opacity: 1; transform: translateX(-50%) translateY(0); }
+      80% { opacity: 1; transform: translateX(-50%) translateY(0); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+    }
+  `;
+  document.head.appendChild(style);
+  
+  // Inicialização
+  window.onload = () => {
+    if(Parse.User.current()) {
+      currentUser = Parse.User.current();
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appMain').style.display = 'flex';
+      carregarDados();
+    } else {
+      let localT = localStorage.getItem('treinos');
+      if(localT) treinos = JSON.parse(localT);
+      let localH = localStorage.getItem('historicoCompleto');
+      if(localH) historicoCompleto = JSON.parse(localH);
+      renderContent();
+    }
+  };
+</script>
+</body>
+</html>
